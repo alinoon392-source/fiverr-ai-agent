@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <title>Faizan's Fiverr AI Assistant</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#172238;--line:#293650;--text:#edf2fb;--muted:#a6b2c8;--accent:#7c9cff;--accent2:#9bb2ff;--good:#4bd4a0;--danger:#ff9b9b}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(1100px 500px at 50% -15%,#26375d 0%,var(--bg) 62%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);min-height:100vh;padding:22px 14px 36px}
+    .wrap{max-width:920px;margin:0 auto}
+    header{display:flex;align-items:center;gap:13px;margin:10px 0 22px}
+    .logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(140deg,#8aa5ff,#526bd0);display:grid;place-items:center;color:#081126;font-weight:900;font-size:19px;box-shadow:0 8px 28px #526bd044}
+    h1{font-size:clamp(21px,4vw,29px);margin:0;letter-spacing:-.5px}
+    .sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .panel{background:linear-gradient(180deg,#151f35f5,#10182af5);border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 18px 50px #0004}
+    .status{display:flex;align-items:center;gap:9px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#0d1526;color:var(--muted);font-size:13px;margin-bottom:18px}
+    .dot{width:8px;height:8px;background:#e9b85c;border-radius:50%;box-shadow:0 0 0 4px #e9b85c20;flex:none}
+    .status.ready .dot{background:var(--good);box-shadow:0 0 0 4px #4bd4a020}
+    .status.error .dot{background:var(--danger);box-shadow:0 0 0 4px #ff9b9b20}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    label{display:block;font-size:13px;font-weight:650;color:#dce5f7;margin:0 0 8px}
+    select,textarea,input{width:100%;background:#0c1425;color:var(--text);border:1px solid #30405f;border-radius:11px;padding:12px 13px;font:inherit;outline:none}
+    select:focus,textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7c9cff22}
+    textarea{resize:vertical;min-height:148px;line-height:1.5}
+    .field{margin-bottom:15px}
+    .hint{color:var(--muted);font-size:12px;margin-top:7px;line-height:1.45}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+    button{border:0;border-radius:11px;padding:12px 17px;font-weight:750;font-size:14px;cursor:pointer;transition:transform .12s,opacity .12s}
+    button:active{transform:translateY(1px)}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .primary{background:linear-gradient(135deg,#9ab0ff,#6e89ee);color:#09132b;min-width:155px}
+    .secondary{background:#202d47;border:1px solid #354866;color:#e8efff}
+    .output{margin-top:20px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#0c1425}
+    .outhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#141f34;border-bottom:1px solid var(--line)}
+    .outhead strong{font-size:13px}
+    .outbody{white-space:pre-wrap;overflow-wrap:anywhere;min-height:125px;padding:16px;line-height:1.65;color:#e9effb;font-size:14px}
+    .empty{color:#8290aa}
+    .smallbtn{padding:8px 12px;font-size:12px}
+    .notice{font-size:12px;line-height:1.55;color:var(--muted);margin:15px 2px 0}
+    .foot{font-size:11px;color:#75839d;text-align:center;margin:15px 0 0}
+    @media(max-width:650px){body{padding:14px 10px 26px}.panel{padding:15px}.grid{grid-template-columns:1fr;gap:0}header{margin-top:4px}.logo{width:43px;height:43px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="logo">MF</div>
+      <div>
+        <h1>Fiverr AI Assistant</h1>
+        <p class="sub">Buyer replies • Gig writing • Order communication</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div id="status" class="status"><span class="dot"></span><span id="statusText">AI model is not loaded yet. Tap Generate to load it.</span></div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="task">What should the assistant create?</label>
+          <select id="task">
+            <option value="buyer">Reply to a buyer message</option>
+            <option value="gig">Fiverr gig description</option>
+            <option value="faq">Answer a buyer's question</option>
+            <option value="offer">Custom offer / project scope</option>
+            <option value="requirements">Order requirements checklist</option>
+            <option value="update">Order progress / delivery update</option>
+            <option value="seo">Gig title, tags and FAQ ideas</option>
+            <option value="profile">Fiverr profile description</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="service">Your service</label>
+          <select id="service">
+            <option>Microsoft Word</option>
+            <option>Microsoft Excel</option>
+            <option>Microsoft PowerPoint</option>
+            <option>Word, Excel and PowerPoint</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tone">Writing style</label>
+          <select id="tone">
+            <option>Professional and friendly</option>
+            <option>Short and direct</option>
+            <option>Polite and reassuring</option>
+            <option>Confident and persuasive</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="language">Output language</label>
+          <select id="language">
+            <option>English</option>
+            <option>Roman Urdu</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inputText">Buyer message or project details</label>
+        <textarea id="inputText" placeholder="Paste the buyer's Fiverr message, or describe the work you want the assistant to write about..."></textarea>
+        <div class="hint">Tip: Include the buyer's exact question, required pages/slides/rows, deadline and any price you have already agreed. Do not paste passwords or private account details.</div>
+      </div>
+      <div class="field">
+        <label for="extra">Extra details (optional)</label>
+        <input id="extra" type="text" placeholder="Example: 5-page Word report, editable DOCX, 3-day delivery" />
+      </div>
+
+      <div class="actions">
+        <button id="generate" class="primary">Generate with AI</button>
+        <button id="clear" class="secondary" type="button">Clear</button>
+      </div>
+
+      <div class="output">
+        <div class="outhead">
+          <strong>Generated result</strong>
+          <button id="copy" class="secondary smallbtn" type="button" disabled>Copy text</button>
+        </div>
+        <div id="output" class="outbody empty">Your AI-generated content will appear here.</div>
+      </div>
+
+      <p class="notice"><strong>Important:</strong> This assistant creates drafts only. Review the price, scope, deadlines and promises before sending anything on Fiverr. It does not log in to Fiverr or send messages automatically.</p>
+    </section>
+    <p class="foot">Runs the language model in your browser. No API key and no paid AI endpoint are used.</p>
+  </main>
+
+  <script type="module">
+    import { pipeline, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+
+    const MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct';
+    const $ = (id) => document.getElementById(id);
+    let generator = null;
+    let isBusy = false;
+    let latestText = '';
+
+    function setStatus(message, state = '') {
+      $('statusText').textContent = message;
+      $('status').className = `status ${state}`;
+    }
+
+    function taskInstruction(task) {
+      const instructions = {
+        buyer: 'Write a ready-to-send reply to the buyer. Answer their actual question, be warm and professional, keep it concise, and ask only for essential missing details.',
+        gig: 'Write a clear Fiverr gig description for the selected service. Make it buyer-focused, natural, specific and easy to scan. Do not use keyword stuffing or claim guaranteed results.',
+        faq: 'Answer the buyer question directly in a short, helpful Fiverr message. Do not invent details that are not supplied.',
+        offer: 'Prepare a professional custom-offer scope with deliverables, exclusions if needed, and a polite closing. Do not invent a price or deadline.',
+        requirements: 'Create a concise checklist of the files, information and instructions needed to start the order. Ask only for relevant items.',
+        update: 'Write a polite order progress or delivery update. Do not claim that work is complete unless the input says it is complete.',
+        seo: 'Suggest Fiverr gig title ideas, short search tags and relevant FAQ questions. Follow a natural, accurate style and avoid misleading claims. Keep tags short.',
+        profile: 'Write a professional Fiverr profile description highlighting the selected services, reliability and clear communication. Do not invent qualifications, years of experience or client results.'
+      };
+      return instructions[task] || instructions.buyer;
+    }
+
+    function buildPrompt() {
+      const task = $('task').value;
+      const service = $('service').value;
+      const tone = $('tone').value;
+      const language = $('language').value;
+      const message = $('inputText').value.trim();
+      const extra = $('extra').value.trim();
+
+      if (!message && !extra) {
+        throw new Error('Please enter the buyer message or project details first.');
+      }
+
+      const system = `You are a practical Fiverr business-writing assistant for Malik Faizan. The seller offers ${service}. ${taskInstruction(task)}
+Rules:
+- Output language: ${language}.
+- Tone: ${tone}.
+- For buyer-facing Fiverr messages, use natural, clear language and avoid unnecessary long explanations.
+- Never claim Top Rated status, certifications, years of experience, previous clients, guaranteed ranking, or completed work unless the user explicitly provides that fact.
+- Never invent a price, delivery date, page count, slide count, revision count, or project requirement. When information is missing, use a brief placeholder or ask the buyer to confirm it.
+- Do not offer off-platform payment or contact. Keep Fiverr transactions and communication on Fiverr.
+- Do not mention that you are an AI. Return only the requested draft, without analysis or commentary.`;
+      const user = `Selected Fiverr service: ${service}\nTask: ${task}\nBuyer message / project details: ${message || '(Not provided)'}\nExtra details: ${extra || '(None)'}\n\nCreate the requested Fiverr-ready content.`;
+      return [
+        { role: 'system', content: system },
+        { role: 'user', content: user }
+      ];
+    }
+
+    async function loadModel() {
+      if (generator) return generator;
+      setStatus('Downloading the AI model for first use. Keep this page open…');
+      generator = await pipeline('text-generation', MODEL_ID, { dtype: 'q4' });
+      setStatus('AI model loaded and ready. Your prompts run in this browser.', 'ready');
+      return generator;
+    }
+
+    $('generate').addEventListener('click', async () => {
+      if (isBusy) return;
+      let messages;
+      try {
+        messages = buildPrompt();
+      } catch (err) {
+        setStatus(err.message, 'error');
+        return;
+      }
+
+      isBusy = true;
+      $('generate').disabled = true;
+      $('copy').disabled = true;
+      $('output').classList.remove('empty');
+      $('output').textContent = '';
+      latestText = '';
+
+      try {
+        const model = await loadModel();
+        setStatus('Writing your Fiverr content…', 'ready');
+        const streamer = new TextStreamer(model.tokenizer, {
+          skip_prompt: true,
+          skip_special_tokens: true,
+          callback_function: (token) => {
+            latestText += token;
+            $('output').textContent = latestText;
+          }
+        });
+        const result = await model(messages, {
+          max_new_tokens: 320,
+          temperature: 0.65,
+          do_sample: true,
+          repetition_penalty: 1.08,
+          streamer
+        });
+        if (!latestText.trim()) {
+          const generated = result?.[0]?.generated_text;
+          latestText = Array.isArray(generated)
+            ? (generated[generated.length - 1]?.content || '')
+            : String(generated || 'No text was generated. Please try again.');
+          $('output').textContent = latestText;
+        }
+        $('copy').disabled = !latestText.trim();
+        setStatus('Done. Review the draft before sending it on Fiverr.', 'ready');
+      } catch (err) {
+        console.error(err);
+        setStatus('Could not load or run the model. Check your internet connection, then refresh and try again.', 'error');
+        $('output').textContent = `Error: ${err?.message || 'Unknown error'}\n\nTry opening this page in an up-to-date Chrome browser with a stable internet connection.`;
+      } finally {
+        isBusy = false;
+        $('generate').disabled = false;
+      }
+    });
+
+    $('copy').addEventListener('click', async () => {
+      if (!latestText.trim()) return;
+      try {
+        await navigator.clipboard.writeText(latestText);
+        $('copy').textContent = 'Copied!';
+        setTimeout(() => { $('copy').textContent = 'Copy text'; }, 1400);
+      } catch {
+        setStatus('Clipboard access was blocked. Select the result text and copy it manually.', 'error');
+      }
+    });
+
+    $('clear').addEventListener('click', () => {
+      $('inputText').value = '';
+      $('extra').value = '';
+      $('output').textContent = 'Your AI-generated content will appear here.';
+      $('output').classList.add('empty');
+      latestText = '';
+      $('copy').disabled = true;
+      setStatus(generator ? 'AI model loaded and ready.' : 'AI model is not loaded yet. Tap Generate to load it.', generator ? 'ready' : '');
+    });
+  </script>
+</body>
+</html>
